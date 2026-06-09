@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier Profumi V2</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+:root{
+  --bg:#080705;--card:#15100b;--card2:#21170e;--gold:#d7b35a;--gold2:#f5dc91;
+  --ivory:#f4ead7;--muted:#b7aa92;--red:#b75545;--green:#7ea66c;
+  --line:rgba(245,220,145,.22);--soft:rgba(255,255,255,.055);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ivory);
+  background:radial-gradient(circle at top left,rgba(215,179,90,.22),transparent 28rem),
+  linear-gradient(135deg,#060504,#181008,#050403);min-height:100vh;
+}
+header{text-align:center;padding:28px 14px 12px}
+h1{margin:0;font-family:Georgia,serif;color:var(--gold2);letter-spacing:.08em;text-transform:uppercase}
+.subtitle{color:var(--muted);max-width:780px;margin:10px auto 0;line-height:1.45}
+main{width:min(1220px,100%);margin:auto;padding:14px}
+section,.box{
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
+  border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:14px;
+  box-shadow:0 20px 55px rgba(0,0,0,.36);
+}
+.grid{display:grid;gap:14px}
+@media(min-width:900px){.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:1fr 1fr 1fr}.four{grid-template-columns:repeat(4,1fr)}}
+h2,h3{font-family:Georgia,serif;color:var(--gold2);margin:.2rem 0 .8rem}
+label{display:block;color:var(--muted);font-size:.88rem;margin:10px 0 5px}
+input,select,textarea,button{
+  width:100%;border-radius:14px;border:1px solid var(--line);padding:11px 12px;
+  background:#100c08;color:var(--ivory);font:inherit;outline:none;
+}
+textarea{min-height:82px;resize:vertical}
+button{cursor:pointer;background:linear-gradient(135deg,#8d661e,#e2c36b);color:#100c08;border:0;font-weight:850}
+button.secondary{background:#21170e;color:var(--ivory);border:1px solid var(--line)}
+button.danger{background:linear-gradient(135deg,#733127,#b75545);color:white}
+button.ghost{background:transparent;color:var(--gold2);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:620px){.row,.actions{grid-template-columns:1fr}}
+.small{font-size:.82rem;color:var(--muted)}
+.kpi{background:rgba(0,0,0,.15);border:1px solid var(--line);border-radius:16px;padding:12px}
+.kpi strong{display:block;color:var(--gold2);font-size:1.2rem}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;color:#120d08;font-size:.75rem;font-weight:850;margin:4px 4px 0 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{width:auto;padding:9px 12px;background:#21170e;color:var(--ivory);border:1px solid var(--line)}
+.tab.active{background:linear-gradient(135deg,#8d661e,#e2c36b);color:#100c08}
+.view{display:none}.view.active{display:block}
+.ingredient-row{
+  display:grid;grid-template-columns:1fr 82px 70px 38px;gap:8px;align-items:end;
+  border-bottom:1px solid rgba(255,255,255,.08);padding:10px 0;
+}
+@media(max-width:720px){.ingredient-row{grid-template-columns:1fr}}
+.bottle-wrap{display:grid;place-items:center;min-height:320px}
+.bottle{
+  width:165px;height:285px;border:3px solid rgba(245,220,145,.7);border-radius:58px 58px 30px 30px;
+  position:relative;overflow:hidden;background:rgba(255,255,255,.04);
+  box-shadow:inset 0 0 35px rgba(255,255,255,.08),0 20px 55px rgba(0,0,0,.45);
+}
+.bottle:before{
+  content:"";position:absolute;top:-48px;left:52px;width:56px;height:66px;
+  border:3px solid rgba(245,220,145,.7);border-bottom:0;border-radius:18px 18px 0 0;
+}
+.layer{position:absolute;left:0;right:0;bottom:0}
+.bottle-label{
+  position:absolute;z-index:10;left:18px;right:18px;bottom:78px;padding:9px;border-radius:10px;
+  background:rgba(9,8,6,.75);border:1px solid rgba(245,220,145,.55);text-align:center;
+  color:var(--gold2);font-family:Georgia,serif;
+}
+.metric{display:grid;grid-template-columns:92px 1fr 44px;gap:8px;align-items:center;margin:8px 0;font-size:.86rem}
+.bar{height:12px;border-radius:999px;background:#251a10;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#8d661e,#f5dc91)}
+.warning,.suggestion{
+  padding:10px 12px;border-radius:14px;margin:8px 0;line-height:1.35;
+}
+.warning{background:rgba(183,85,69,.14);border:1px solid rgba(183,85,69,.5);color:#ffd4ca}
+.suggestion{background:rgba(126,166,108,.13);border:1px solid rgba(126,166,108,.45);color:#dff5d6}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left;vertical-align:top}
+th{color:var(--gold2)}
+.pyramid-level{padding:11px;border-radius:14px;background:#120d08;border:1px solid var(--line);margin-bottom:8px}
+.library-item{
+  display:grid;grid-template-columns:1fr 80px 80px 80px;gap:8px;align-items:center;
+  padding:10px;border-bottom:1px solid rgba(255,255,255,.08)
+}
+@media(max-width:720px){.library-item{grid-template-columns:1fr}}
+.hidden{display:none!important}
+#pdfSheet{background:#120d08;padding:22px;border-radius:18px;color:var(--ivory)}
+hr{border:0;border-top:1px solid rgba(255,255,255,.1);margin:14px 0}
+</style>
+</head>
+
+<body>
+<header>
+  <h1>Atelier Profumi V2</h1>
+  <p class="subtitle">Formula, diagnostica, libreria locale, template, gocce, JSON e PDF. Tutto statico. Tutto tuo.</p>
+</header>
+
+<main>
+
+<div class="tabs">
+  <button class="tab active" data-view="formulaView">Formula</button>
+  <button class="tab" data-view="libraryView">Libreria</button>
+  <button class="tab" data-view="exportView">Export</button>
+</div>
+
+<div id="formulaView" class="view active">
+
+<section>
+  <h2>1. Identità</h2>
+  <div class="grid two">
+    <div>
+      <label>Nome profumo</label>
+      <input id="perfumeName" placeholder="Es. Moschea d'Ambra">
+      <label>Concept</label>
+      <textarea id="concept" placeholder="Incenso caldo, oud, pietra, oro, aria chiusa..."></textarea>
+    </div>
+    <div>
+      <div class="row">
+        <div><label>Data</label><input id="date" type="date"></div>
+        <div><label>Quantità finale desiderata</label><input id="finalAmount" type="number" value="50" min="1"></div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Concentrazione</label>
+          <select id="concentrationPreset">
+            <option value="12">EDT 12%</option>
+            <option value="20" selected>EDP 20%</option>
+            <option value="28">Extrait 28%</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div><label>Custom %</label><input id="customConcentration" type="number" value="25" disabled></div>
+      </div>
+      <div class="row">
+        <div><label>Peso medio goccia, g</label><input id="dropWeight" type="number" step="0.001" value="0.030"></div>
+        <div><label>Autosave</label><select id="autosave"><option value="on">Attivo</option><option value="off">Spento</option></select></div>
+      </div>
+      <label>Note personali</label>
+      <textarea id="notes" placeholder="Macerazione, correzioni, impressioni..."></textarea>
+    </div>
+  </div>
+</section>
+
+<div class="grid two">
+<section>
+  <h2>2. Aggiungi ingrediente</h2>
+  <div class="row">
+    <div><label>Cerca</label><input id="search" placeholder="oud, incenso, rosa..."></div>
+    <div><label>Categoria</label><select id="categoryFilter"><option value="">Tutte</option></select></div>
+  </div>
+  <label>Ingrediente</label>
+  <select id="ingredientSelect"></select>
+
+  <div id="ingredientInfo" class="box" style="margin-top:12px"></div>
+
+  <div class="grid three">
+    <div>
+      <label>Modalità</label>
+      <select id="qtyMode">
+        <option value="g">Grammi</option>
+        <option value="pct">% del concentrato target</option>
+        <option value="drops">Gocce stimate</option>
+      </select>
+    </div>
+    <div><label>Quantità</label><input id="qty" type="number" value="0.100" step="0.001"></div>
+    <div><label>&nbsp;</label><button id="addBtn">Aggiungi</button></div>
+  </div>
+
+  <hr>
+  <h3>Template rapidi</h3>
+  <div class="grid two">
+    <button class="secondary template" data-template="temple">Tempio d'incenso</button>
+    <button class="secondary template" data-template="desert">Deserto ambrato</button>
+    <button class="secondary template" data-template="oudsoft">Oud morbido</button>
+    <button class="secondary template" data-template="leather">Cuoio speziato</button>
+  </div>
+
+  <div class="actions">
+    <button class="secondary" id="saveToLibrary">Salva in libreria</button>
+    <button class="danger" id="clearBtn">Svuota formula</button>
+  </div>
+</section>
+
+<section>
+  <h2>3. Bottiglia e calcoli</h2>
+  <div class="bottle-wrap">
+    <div class="bottle" id="bottle">
+      <div class="bottle-label" id="bottleLabel">Formula</div>
+    </div>
+  </div>
+  <div class="grid four">
+    <div class="kpi"><strong id="concTotal">0.000 g</strong><span class="small">Concentrato attuale</span></div>
+    <div class="kpi"><strong id="targetConcentrate">10.000 g</strong><span class="small">Target concentrato</span></div>
+    <div class="kpi"><strong id="alcoholTotal">40.000 g</strong><span class="small">Alcol da aggiungere</span></div>
+    <div class="kpi"><strong id="targetConc">20%</strong><span class="small">Concentrazione</span></div>
+  </div>
+  <div id="targetStatus" class="suggestion"></div>
+  <div id="warnings"></div>
+  <div id="suggestions"></div>
+</section>
+</div>
+
+<section>
+  <h2>4. Formula</h2>
+  <div id="formulaList"></div>
+</section>
+
+<div class="grid two">
+<section>
+  <h2>5. Equilibrio olfattivo</h2>
+  <div id="balanceBars"></div>
+</section>
+
+<section>
+  <h2>6. Piramide automatica</h2>
+  <div id="pyramid"></div>
+</section>
+</div>
+
+</div>
+
+<div id="libraryView" class="view">
+<section>
+  <h2>Libreria formule locali</h2>
+  <p class="small">Salvate nel browser con localStorage. Per sicurezza, ogni tanto esporta il backup JSON.</p>
+  <div class="actions">
+    <button id="exportLibrary">Esporta backup libreria</button>
+    <label class="secondary" style="display:grid;place-items:center;cursor:pointer;margin:0;">
+      Importa backup
+      <input id="importLibrary" type="file" accept="application/json" class="hidden">
+    </label>
+  </div>
+  <div id="libraryList"></div>
+</section>
+</div>
+
+<div id="exportView" class="view">
+<section>
+  <h2>Scheda esportabile</h2>
+  <div id="pdfSheet">
+    <h2 id="sheetTitle">Formula senza nome</h2>
+    <p id="sheetMeta" class="small"></p>
+    <p id="sheetConcept"></p>
+    <div id="sheetFormula"></div>
+    <div id="sheetPyramid"></div>
+    <div id="sheetBalance"></div>
+    <div id="sheetDiagnosis"></div>
+    <div id="sheetNotes"></div>
+  </div>
+
+  <div class="actions">
+    <button id="saveJson">Scarica JSON formula</button>
+    <label class="secondary" style="display:grid;place-items:center;cursor:pointer;margin:0;">
+      Carica JSON formula
+      <input id="loadJson" type="file" accept="application/json" class="hidden">
+    </label>
+    <button id="exportPdf">Esporta PDF</button>
+    <button class="secondary" onclick="window.print()">Stampa</button>
+  </div>
+
+  <p class="small">Import PDF escluso: fragile e poco affidabile. JSON è pulito, modificabile, sicuro.</p>
+</section>
+</div>
+
+<script>
+const INGREDIENTS = [
+I("EO Cedarwood Virginia","Cedro Virginia","legni/terre","#8a5a2b","Legno secco, matita, cassapanca, fondo asciutto.",["fondo","fissativo"],6,"medio",[9,1,2,1,0,0,2,1,1,5,3,1,0]),
+I("EO Lemon CP","Limone","agrumi/freschi","#e4d34c","Scorza di limone, apertura fresca e luminosa.",["testa"],6,"medio",[0,0,0,0,0,10,2,0,0,0,0,9,0]),
+I("EO Orange Sweet CP","Arancia dolce","agrumi/freschi","#e89a31","Arancia rotonda, dolce, solare.",["testa"],5,"medio",[0,0,0,1,0,9,5,0,0,0,1,7,0]),
+I("EO Patchouli","Patchouli","legni/terre","#5f4932","Terra umida, foglie scure, cantina elegante.",["fondo","fissativo"],8,"basso",[7,2,4,2,0,0,3,2,3,10,5,0,1]),
+I("EO Ylang Ylang III","Ylang","fiori","#d9b653","Fiore giallo, cremoso, esotico, narcotico.",["cuore"],8,"basso",[1,0,1,2,9,1,6,2,0,1,3,1,2]),
+I("EO Vetiver Java","Vetiver Java","legni/terre","#4d4a2f","Radice, terra secca, fumo verde.",["fondo"],8,"basso",[8,4,2,2,0,0,1,2,3,10,2,1,1]),
+I("EO Black Pepper","Pepe nero","spezie","#3d3835","Speziato secco, pungente, caldo.",["testa","cuore","accento"],7,"basso",[2,1,0,9,0,1,0,0,1,2,0,3,0]),
+I("EO Bergamot FCF","Bergamotto","agrumi/freschi","#c8d65b","Agrume elegante, verde, tè.",["testa"],6,"medio",[0,0,0,1,2,9,2,0,0,0,1,9,0]),
+I("EO Lavandin Abrialis","Lavandino","agrumi/freschi","#8d7cc9","Lavanda fresca, erbacea, pulita.",["testa","cuore"],6,"medio",[1,0,1,2,5,1,1,1,0,2,1,8,0]),
+I("EO Clove Nail","Chiodo garofano","spezie","#6d3325","Speziato caldo, medicinale, molto potente.",["cuore","accento"],9,"microdose",[1,1,2,10,1,0,4,0,1,1,4,0,1]),
+I("Labdanum 45% in TEC","Labdano","resine/incenso","#3d2115","Ambra scura, resina, pelle calda.",["fondo","fissativo"],8,"basso",[4,3,9,2,0,0,6,3,6,3,9,0,3]),
+I("Benzyl Acetate","Benzyl Acet.","fiori","#f0c7d2","Gelsomino fruttato, banana-floreale.",["cuore"],5,"medio",[0,0,0,0,8,1,4,0,0,0,1,3,1]),
+I("Lindenol / alpha-Terpineol","Lindenol","fiori","#d6d99a","Lilla, mughetto, floreale pulito.",["cuore"],5,"medio",[1,0,0,0,7,2,2,1,0,0,1,5,0]),
+I("Benzyl Salicylate","Benzyl Sal.","fiori","#d8b18d","Floreale solare, balsamico, fissativo.",["cuore","fondo","fissativo"],4,"alto",[1,0,2,1,7,0,5,4,0,0,5,0,0]),
+I("Phenylethyl Alcohol","PEA Rosa","fiori","#df7f9f","Rosa fresca, petali, miele leggero.",["cuore"],4,"alto",[0,0,0,0,9,1,3,1,0,0,1,4,0]),
+I("Iso E Super","Iso E","legni/terre","#b49b73","Legno vellutato, cedro astratto.",["fondo","fissativo"],5,"alto",[9,0,1,1,0,0,2,4,1,1,2,2,0]),
+I("Hedione","Hedione","fiori","#dfe6bd","Gelsomino trasparente, aria, diffusione.",["cuore","fissativo"],3,"alto",[0,0,0,0,6,2,1,2,0,0,0,6,0]),
+I("Citronellol","Citronellol","fiori","#b8dc93","Rosa fresca, geranio, citronella.",["cuore"],5,"medio",[0,0,0,0,7,3,2,0,0,0,0,5,0]),
+I("Geraniol","Geraniol","fiori","#d57489","Rosa-geranio, floreale brillante.",["cuore"],6,"medio",[0,0,0,1,8,2,3,0,0,0,1,4,0]),
+I("Linalool","Linalool","agrumi/freschi","#bfa7e8","Floreale fresco, lavanda, agrumato morbido.",["testa","cuore"],4,"alto",[1,0,0,1,5,3,2,0,0,0,0,7,0]),
+I("Ethylene Brassylate","Muschio EB","muschi/ambra","#d9d0bc","Muschio pulito, morbido, rotondo.",["fondo","fissativo"],4,"alto",[1,0,0,0,1,0,3,10,0,0,2,3,1]),
+I("SantalIff","SantalIff","legni/terre","#c19a64","Sandalo cremoso, lattiginoso, moderno.",["fondo"],7,"medio",[9,0,2,1,0,0,5,3,1,2,5,0,0]),
+I("Linalyl Acetate","Lin. Acetate","agrumi/freschi","#a7cfa5","Bergamotto-lavanda, fresco e pulito.",["testa","cuore"],4,"alto",[0,0,0,0,4,4,2,0,0,0,0,8,0]),
+I("Heliotropex N","Eliotropio","dolci/balsamici","#d9b7d7","Mandorla, vaniglia, cipria.",["cuore","fondo"],7,"basso",[0,0,1,1,4,0,9,3,0,0,5,0,0]),
+I("Mayol","Mayol","fiori","#e9e0b0","Mughetto pulito, floreale verde.",["cuore"],5,"medio",[0,0,0,0,8,1,2,1,0,0,0,6,0]),
+I("Coumarin 10%","Cumarina 10%","dolci/balsamici","#a9824b","Fava tonka, fieno dolce, tabacco morbido.",["fondo"],6,"medio",[2,1,2,2,0,0,8,2,2,2,6,0,0]),
+I("Vanillin 25% in DPG","Vanillina","dolci/balsamici","#d1a45f","Vaniglia dolce, crema, fondo caldo.",["fondo"],7,"basso",[0,0,1,1,0,0,10,2,0,0,7,0,0]),
+I("Aurantiol 50% in DPG","Aurantiol","fiori","#e07f45","Fiore d'arancio, miele, solare, potente.",["cuore","fondo"],8,"basso",[0,0,1,1,8,5,7,2,0,0,4,2,1]),
+
+I("Oud Samrat","Oud Samrat","oud/orientale","#2c160f","Oud scuro, legnoso, orientale, animale controllato.",["fondo","accento"],9,"microdose",[9,4,6,2,0,0,2,3,7,6,6,0,7]),
+I("Oud Synth 184007","Oud Synth","oud/orientale","#3a1e13","Oud sintetico, secco, medicinale, animale.",["fondo","accento"],9,"microdose",[9,5,5,2,0,0,1,2,8,7,5,0,8]),
+I("Cypriol / Nagarmotha EO","Cypriol","legni/terre","#4b3824","Radice, terra, vetiver scuro, oud naturale.",["fondo"],8,"basso",[8,3,3,2,0,0,1,2,5,10,3,0,2]),
+I("EO Frankincense","Incenso EO","resine/incenso","#c7ad75","Incenso luminoso, limone resinoso, aria sacra.",["testa","cuore"],6,"medio",[3,2,9,2,0,3,1,0,0,2,5,4,0]),
+I("Frankincense resin 50% in DPG","Resina incenso","resine/incenso","#b89355","Incenso denso, resinoso, da tempio.",["cuore","fondo","fissativo"],7,"basso",[4,3,10,2,0,1,2,1,1,3,7,1,0]),
+I("EO Myrrh","Mirra","resine/incenso","#5b2c1e","Resina amara, medicinale, antica.",["fondo"],8,"basso",[4,2,10,3,0,0,2,1,3,5,9,0,1]),
+I("Ambermax 10%","Ambermax","muschi/ambra","#b76d2d","Ambra legnosa enorme, secca, diffusiva.",["fondo","fissativo","accento"],10,"microdose",[8,1,4,1,0,0,3,5,2,2,8,0,1]),
+I("Ambroxide / Ambroxan","Ambroxan","muschi/ambra","#d0c1a1","Ambra grigia pulita, minerale, pelle salata.",["fondo","fissativo"],7,"medio",[4,0,2,0,0,0,2,7,2,1,7,3,2]),
+I("Amber Xtreme","Amber Xt.","muschi/ambra","#8f4f22","Ambra potentissima, legnosa, radiante.",["fondo","accento","fissativo"],10,"microdose",[9,1,4,1,0,0,2,5,2,2,8,0,1]),
+I("EO Cade","Cade","fumo/cuoio","#1d1a17","Catrame, legno bruciato, fumo rude.",["fondo","accento"],10,"microdose",[7,10,4,1,0,0,0,1,8,5,3,0,3]),
+I("Guaiacol","Guaiacol","fumo/cuoio","#2b211b","Fumo fenolico, medicinale, legno bruciato.",["accento","fondo"],10,"microdose",[5,10,2,1,0,0,1,0,6,3,2,0,2]),
+I("Styrax Resinoid","Storace","resine/incenso","#6e351f","Balsamo scuro, cuoio dolce, resina calda.",["fondo","fissativo"],8,"basso",[4,4,9,3,0,0,6,2,7,3,10,0,2]),
+I("Castoreum Synth","Castoreo","fumo/cuoio","#4a2a1d","Pelle animale, cuoio, pelliccia.",["fondo","accento"],9,"microdose",[2,3,3,1,0,0,1,5,10,4,4,0,10]),
+I("EO Birch Tar","Betulla catrame","fumo/cuoio","#16110e","Cuoio russo, catrame, fumo nero.",["fondo","accento"],10,"microdose",[6,10,4,1,0,0,0,1,10,4,3,0,4]),
+I("Cardamom EO","Cardamomo","spezie","#93a66c","Speziato fresco, verde, elegante.",["testa","cuore"],7,"basso",[1,0,1,8,1,2,2,0,0,1,1,7,0]),
+I("Safranal","Safranal","spezie","#b64020","Zafferano secco, cuoio, fieno.",["cuore","accento"],10,"microdose",[2,2,2,10,0,0,2,1,7,3,3,0,2]),
+I("Saffraleine","Saffraleine","spezie","#d05b2f","Zafferano moderno, cuoio pulito, metallico caldo.",["cuore","accento"],9,"microdose",[2,1,2,9,1,0,2,1,8,2,4,0,1]),
+I("Nutmeg EO","Noce moscata","spezie","#8c5a38","Speziato caldo, legnoso, dolce.",["testa","cuore"],7,"basso",[3,1,1,9,0,1,4,1,1,2,3,2,0]),
+I("Cinnamic Aldehyde","Cannella Ald.","spezie","#9e3f23","Cannella bruciante, dolce, potentissima.",["cuore","accento"],10,"microdose",[1,1,1,10,0,0,8,0,1,0,4,0,0]),
+I("Ambrettolide","Ambrettolide","muschi/ambra","#cdbba5","Muschio morbido, pera, pelle pulita.",["fondo","fissativo"],6,"medio",[1,0,0,0,1,0,4,10,1,0,3,3,1]),
+I("Muscenone","Muscenone","muschi/ambra","#e3d9c8","Muschio elegante, potente, pulito.",["fondo","fissativo"],8,"basso",[1,0,0,0,1,0,2,10,1,0,2,4,1]),
+I("Suederal LT","Suederal","fumo/cuoio","#805642","Suede, pelle morbida, cuoio moderno.",["cuore","fondo"],8,"basso",[3,2,2,1,0,0,2,4,10,2,4,1,2]),
+I("Rose Absolute","Rosa Ass.","fiori","#b5254c","Rosa profonda, miele, petalo scuro.",["cuore"],8,"basso",[1,0,2,2,10,1,5,2,1,1,4,2,1]),
+I("Jasmine Absolute","Gelsomino Ass.","fiori","#e8d991","Gelsomino narcotico, animale, opulento.",["cuore","fondo"],9,"microdose",[1,0,1,2,10,0,5,3,1,1,4,1,5])
+];
+
+function I(name,short,category,color,desc,roles,intensity,dose,arr){
+  const keys=["woody","smoky","resinous","spicy","floral","citrus","sweet","musky","leathery","earthy","balsamic","fresh","animalic"];
+  const tags={};keys.forEach((k,n)=>tags[k]=arr[n]);
+  return{name,short,category,color,desc,roles,intensity,dose,tags};
+}
+
+const TEMPLATES = {
+  temple: [
+    ["Frankincense resin 50% in DPG",1.2],["EO Frankincense",0.5],["EO Myrrh",0.35],
+    ["Labdanum 45% in TEC",0.6],["Iso E Super",1.2],["Hedione",1.0],["Ambermax 10%",0.04]
+  ],
+  desert: [
+    ["Labdanum 45% in TEC",1.0],["Ambroxide / Ambroxan",0.8],["SantalIff",0.7],
+    ["EO Bergamot FCF",0.35],["Cardamom EO",0.15],["Vanillin 25% in DPG",0.15],["Ethylene Brassylate",0.8]
+  ],
+  oudsoft: [
+    ["Oud Synth 184007",0.05],["Cypriol / Nagarmotha EO",0.35],["SantalIff",1.0],
+    ["Iso E Super",1.2],["Ambroxide / Ambroxan",0.7],["Rose Absolute",0.08],["Labdanum 45% in TEC",0.45]
+  ],
+  leather: [
+    ["Suederal LT",0.35],["Saffraleine",0.04],["Cardamom EO",0.22],
+    ["Labdanum 45% in TEC",0.55],["EO Birch Tar",0.025],["Iso E Super",1.0],["Ethylene Brassylate",0.7]
+  ]
+};
+const TAG_LABELS={
+  woody:"legnoso",smoky:"affumicato",resinous:"resinoso",spicy:"speziato",floral:"floreale",
+  citrus:"agrumato",sweet:"dolce",musky:"muschiato",leathery:"cuoiato",earthy:"terroso",fresh:"fresco"
+};
+
+const $=id=>document.getElementById(id);
+const formula=[];
+const STORAGE_CURRENT="atelier_profumi_v2_current";
+const STORAGE_LIBRARY="atelier_profumi_v2_library";
+
+function init(){
+  $("date").valueAsDate=new Date();
+
+  const cats=[...new Set(INGREDIENTS.map(x=>x.category))];
+  cats.forEach(c=>$("categoryFilter").insertAdjacentHTML("beforeend",`<option>${c}</option>`));
+
+  document.querySelectorAll(".tab").forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll(".tab,.view").forEach(x=>x.classList.remove("active"));
+      btn.classList.add("active");
+      $(btn.dataset.view).classList.add("active");
+      renderLibrary();
+    };
+  });
+
+  ["search","categoryFilter"].forEach(id=>$(id).addEventListener("input",populateIngredients));
+  $("ingredientSelect").addEventListener("change",renderIngredientInfo);
+
+  $("concentrationPreset").addEventListener("change",()=>{
+    $("customConcentration").disabled=$("concentrationPreset").value!=="custom";
+    render();
+  });
+
+  ["perfumeName","concept","date","finalAmount","customConcentration","dropWeight","autosave","notes"].forEach(id=>{
+    $(id).addEventListener("input",render);
+  });
+
+  $("addBtn").onclick=addIngredient;
+  $("clearBtn").onclick=()=>{if(confirm("Svuotare tutta la formula?")){formula.length=0;render();}};
+  $("saveJson").onclick=saveJson;
+  $("loadJson").addEventListener("change",loadJson);
+  $("exportPdf").onclick=exportPdf;
+  $("saveToLibrary").onclick=saveToLibrary;
+  $("exportLibrary").onclick=exportLibrary;
+  $("importLibrary").addEventListener("change",importLibrary);
+
+  document.querySelectorAll(".template").forEach(b=>b.onclick=()=>applyTemplate(b.dataset.template));
+
+  populateIngredients();
+  loadCurrent();
+  render();
+  renderLibrary();
+}
+
+function getConc(){
+  return $("concentrationPreset").value==="custom"?Number($("customConcentration").value||0):Number($("concentrationPreset").value);
+}
+function finalAmount(){return Number($("finalAmount").value||0)}
+function targetConcentrate(){return finalAmount()*getConc()/100}
+function alcoholAmount(total){return total>0?total*(100-getConc())/getConc():finalAmount()-targetConcentrate()}
+
+function populateIngredients(){
+  const q=$("search").value.toLowerCase(),cat=$("categoryFilter").value;
+  const list=INGREDIENTS.filter(x=>(!cat||x.category===cat)&&(x.name.toLowerCase().includes(q)||x.short.toLowerCase().includes(q)||x.desc.toLowerCase().includes(q)));
+  $("ingredientSelect").innerHTML=list.map(x=>`<option value="${x.name}">${x.short} — ${x.category} — ${x.dose}</option>`).join("");
+  renderIngredientInfo();
+}
+
+function renderIngredientInfo(){
+  const ing=INGREDIENTS.find(x=>x.name===$("ingredientSelect").value);
+  if(!ing){$("ingredientInfo").innerHTML="";return}
+  const top=Object.entries(ing.tags).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${k}: ${v}`).join(" · ");
+  $("ingredientInfo").innerHTML=`
+    <h3>${ing.short}</h3>
+    <p>${ing.desc}</p>
+    <span class="pill" style="background:${ing.color}">${ing.category}</span>
+    <p class="small"><strong>Ruolo:</strong> ${ing.roles.join(", ")} · <strong>Intensità:</strong> ${ing.intensity}/10 · <strong>Dose:</strong> ${ing.dose}</p>
+    <p class="small"><strong>Tag forti:</strong> ${top}</p>
+    ${ing.dose==="microdose"?`<div class="warning">Microdose. Questo non si versa: si comanda col polso fermo.</div>`:""}
+  `;
+}
+
+function addIngredient(){
+  const ing=INGREDIENTS.find(x=>x.name===$("ingredientSelect").value);
+  const val=Number($("qty").value);
+  const mode=$("qtyMode").value;
+  if(!ing||!val||val<=0)return alert("Quantità non valida.");
+
+  let grams=val;
+  if(mode==="pct") grams=targetConcentrate()*val/100;
+  if(mode==="drops") grams=val*Number($("dropWeight").value||0.03);
+
+  const row=formula.find(x=>x.name===ing.name);
+  row?row.qty+=grams:formula.push({name:ing.name,qty:grams});
+  render();
+}
+
+function applyTemplate(key){
+  if(formula.length && !confirm("Applicare il template aggiungendolo alla formula attuale?"))return;
+  (TEMPLATES[key]||[]).forEach(([name,qty])=>{
+    const row=formula.find(x=>x.name===name);
+    row?row.qty+=qty:formula.push({name,qty});
+  });
+  render();
+}
+
+function rows(){
+  const total=formula.reduce((s,x)=>s+x.qty,0);
+  return formula.map(x=>{
+    const ing=INGREDIENTS.find(y=>y.name===x.name);
+    return {...x,ing,pct:total?x.qty/total*100:0};
+  }).filter(x=>x.ing);
+}
+
+function weightedTags(r){
+  const out={};Object.keys(TAG_LABELS).forEach(k=>out[k]=0);
+  const total=r.reduce((s,x)=>s+x.qty,0)||1;
+  r.forEach(row=>Object.keys(out).forEach(k=>out[k]+=(row.ing.tags[k]||0)*row.qty/total));
+  return out;
+}
+
+function allTags(r){
+  const out={animalic:0,balsamic:0,...weightedTags(r)};
+  const total=r.reduce((s,x)=>s+x.qty,0)||1;
+  r.forEach(row=>{
+    out.animalic+=(row.ing.tags.animalic||0)*row.qty/total;
+    out.balsamic+=(row.ing.tags.balsamic||0)*row.qty/total;
+  });
+  return out;
+}
+
+function categoryPercentages(r){
+  const out={},total=r.reduce((s,x)=>s+x.qty,0)||1;
+  r.forEach(row=>out[row.ing.category]=(out[row.ing.category]||0)+row.qty/total*100);
+  return out;
+}
+
+function roleBuckets(r){
+  const out={testa:[],cuore:[],fondo:[]};
+  r.forEach(row=>{
+    if(row.ing.roles.includes("testa"))out.testa.push(row.ing.short);
+    if(row.ing.roles.includes("cuore"))out.cuore.push(row.ing.short);
+    if(row.ing.roles.includes("fondo")||row.ing.roles.includes("fissativo"))out.fondo.push(row.ing.short);
+  });
+  return out;
+}
+
+function diagnosis(r){
+  const tags=allTags(r),cats=categoryPercentages(r),warn=[],sugg=[];
+  const total=r.reduce((s,x)=>s+x.qty,0);
+  const topPct=r.filter(x=>x.ing.roles.includes("testa")).reduce((s,x)=>s+x.qty,0)/(total||1)*100;
+  const basePct=r.filter(x=>x.ing.roles.includes("fondo")||x.ing.roles.includes("fissativo")).reduce((s,x)=>s+x.qty,0)/(total||1)*100;
+  const highPower=r.filter(x=>x.ing.intensity>=9&&x.pct>3);
+
+  Object.entries(cats).forEach(([c,p])=>{if(p>=45)warn.push(`${c} domina al ${p.toFixed(1)}%. Può schiacciare la formula.`)});
+  [["smoky","fumo"],["sweet","dolce"],["spicy","spezie"],["leathery","cuoio"],["resinous","resine"],["animalic","animalico"]].forEach(([k,l])=>{
+    if((tags[k]||0)>=7)warn.push(`Troppo ${l}: ${tags[k].toFixed(1)}/10.`);
+  });
+  if(tags.smoky>=6&&tags.resinous>=6&&tags.sweet>=6)warn.push("Rischio fango olfattivo: fumo, resine e dolcezza stanno facendo a gomitate.");
+  if(topPct<8&&total>0)sugg.push("Apertura debole: valuta Bergamotto, Limone, Linalyl Acetate, Incenso EO o Cardamomo.");
+  if(basePct>72)sugg.push("Fondo molto pesante: serve aria. Hedione, agrumi o incenso luminoso possono aprire le finestre.");
+  if(tags.fresh<2&&tags.citrus<2&&total>0)sugg.push("Formula poco fresca: rischia di partire già scura. Un filo di agrume può darle lama.");
+  if(tags.musky<2&&total>0)sugg.push("Mancano muschi/fissativi morbidi: Ethylene Brassylate, Ambrettolide o Ambroxan possono lucidarla.");
+  highPower.forEach(x=>warn.push(`${x.ing.short} è potente e sta sopra il 3%. Occhio: può comandare tutto lui.`));
+  if(!warn.length&&total>0)sugg.push("Struttura sotto controllo. Ora lavora di fino, non rovinare la bestia.");
+  return{warn,sugg};
+}
+
+function render(updateList=true){
+  const r=rows(),total=r.reduce((s,x)=>s+x.qty,0),conc=getConc(),target=targetConcentrate(),alcohol=alcoholAmount(total);
+  $("concTotal").textContent=total.toFixed(3)+" g";
+  $("targetConcentrate").textContent=target.toFixed(3)+" g";
+  $("alcoholTotal").textContent=Math.max(0,alcohol).toFixed(3)+" g";
+  $("targetConc").textContent=conc+"%";
+  $("bottleLabel").textContent=$("perfumeName").value||"Formula";
+
+  const diff=target-total;
+  $("targetStatus").innerHTML=diff>0
+    ? `Ti mancano <strong>${diff.toFixed(3)} g</strong> di concentrato per il target.`
+    : diff<0
+    ? `Hai superato il target di <strong>${Math.abs(diff).toFixed(3)} g</strong>. Riduci o aumenta il volume finale.`
+    : `Target concentrato centrato. Bello preciso.`;
+
+  if(updateList)renderFormulaList(r);
+  renderBottle(r,total);
+  renderBalance(r);
+  renderPyramid(r);
+  renderDiagnosis(r);
+  renderSheet(r,total,alcohol,conc);
+  if($("autosave").value==="on")saveCurrent();
+}
+
+function renderFormulaList(r){
+  $("formulaList").innerHTML=r.length?r.map(row=>{
+    const safe=row.name.replace(/'/g,"\\'");
+    return`
+    <div class="ingredient-row">
+      <div>
+        <strong>${row.ing.short}</strong><br>
+        <span class="small">${row.ing.desc}</span><br>
+        <span class="pill" style="background:${row.ing.color}">${row.ing.category}</span>
+        <span class="small">${row.pct.toFixed(1)}% · ${row.ing.roles.join(", ")} · dose ${row.ing.dose}</span>
+      </div>
+      <input type="number" step="0.001" value="${row.qty.toFixed(3)}" onchange="updateQty('${safe}',this.value)">
+      <input type="number" step="0.01" value="${row.pct.toFixed(2)}" onchange="updatePct('${safe}',this.value)">
+      <button class="danger" onclick="removeIngredient('${safe}')">×</button>
+    </div>`;
+  }).join(""):`<p class="small">Formula vuota. Aggiungi qualcosa, amico.</p>`;
+}
+
+function updateQty(name,value){
+  const row=formula.find(x=>x.name===name);
+  if(row){row.qty=Number(value)||0;render(false)}
+}
+function updatePct(name,value){
+  const row=formula.find(x=>x.name===name);
+  if(row){row.qty=targetConcentrate()*(Number(value)||0)/100;render(false)}
+}
+function removeIngredient(name){
+  const idx=formula.findIndex(x=>x.name===name);
+  if(idx>=0){formula.splice(idx,1);render()}
+}
+
+function renderBottle(r,total){
+  const bottle=$("bottle");
+  bottle.querySelectorAll(".layer").forEach(x=>x.remove());
+  let bottom=0;
+  r.forEach(row=>{
+    const h=total?row.qty/total*100:0;
+    const div=document.createElement("div");
+    div.className="layer";
+    div.style.height=h+"%";
+    div.style.bottom=bottom+"%";
+    div.style.background=row.ing.color;
+    div.title=`${row.ing.short} ${row.pct.toFixed(1)}%`;
+    bottle.prepend(div);
+    bottom+=h;
+  });
+}
+
+function renderBalance(r){
+  const tags=weightedTags(r);
+  $("balanceBars").innerHTML=Object.entries(TAG_LABELS).map(([k,l])=>{
+    const v=tags[k]||0;
+    return`<div class="metric"><span>${l}</span><div class="bar"><div class="fill" style="width:${v*10}%"></div></div><strong>${v.toFixed(1)}</strong></div>`;
+  }).join("");
+}
+
+function renderPyramid(r){
+  const b=roleBuckets(r);
+  $("pyramid").innerHTML=["testa","cuore","fondo"].map(k=>{
+    const t=[...new Set(b[k])].join(" · ")||"—";
+    return`<div class="pyramid-level"><strong>${k.toUpperCase()}</strong><br><span class="small">${t}</span></div>`;
+  }).join("");
+}
+
+function renderDiagnosis(r){
+  const d=diagnosis(r);
+  $("warnings").innerHTML=d.warn.map(x=>`<div class="warning">${x}</div>`).join("");
+  $("suggestions").innerHTML=d.sugg.map(x=>`<div class="suggestion">${x}</div>`).join("");
+}
+
+function snapshot(){
+  return{
+    id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),
+    app:"Atelier Profumi V2",
+    savedAt:new Date().toISOString(),
+    perfumeName:$("perfumeName").value,
+    concept:$("concept").value,
+    date:$("date").value,
+    finalAmount:finalAmount(),
+    concentrationPreset:$("concentrationPreset").value,
+    customConcentration:Number($("customConcentration").value||0),
+    dropWeight:Number($("dropWeight").value||0.03),
+    notes:$("notes").value,
+    formula:JSON.parse(JSON.stringify(formula))
+  };
+}
+
+function loadSnapshot(data){
+  $("perfumeName").value=data.perfumeName||"";
+  $("concept").value=data.concept||"";
+  $("date").value=data.date||"";
+  $("finalAmount").value=data.finalAmount||50;
+  $("concentrationPreset").value=data.concentrationPreset||"20";
+  $("customConcentration").value=data.customConcentration||25;
+  $("customConcentration").disabled=$("concentrationPreset").value!=="custom";
+  $("dropWeight").value=data.dropWeight||0.03;
+  $("notes").value=data.notes||"";
+  formula.length=0;
+  (data.formula||[]).forEach(x=>formula.push(x));
+  render();
+}
+
+function saveCurrent(){localStorage.setItem(STORAGE_CURRENT,JSON.stringify(snapshot()))}
+function loadCurrent(){
+  const raw=localStorage.getItem(STORAGE_CURRENT);
+  if(!raw)return;
+  try{loadSnapshot(JSON.parse(raw))}catch(e){}
+}
+
+function library(){
+  try{return JSON.parse(localStorage.getItem(STORAGE_LIBRARY)||"[]")}catch(e){return[]}
+}
+function setLibrary(list){localStorage.setItem(STORAGE_LIBRARY,JSON.stringify(list))}
+function saveToLibrary(){
+  const s=snapshot();
+  if(!s.perfumeName)s.perfumeName="Formula senza nome";
+  const list=library();
+  list.unshift(s);
+  setLibrary(list);
+  renderLibrary();
+  alert("Formula salvata in libreria.");
+}
+
+function renderLibrary(){
+  const list=library();
+  $("libraryList").innerHTML=list.length?list.map((x,idx)=>`
+    <div class="library-item">
+      <div><strong>${x.perfumeName||"Formula senza nome"}</strong><br><span class="small">${x.date||"—"} · ${(x.formula||[]).length} ingredienti · ${x.concentrationPreset==="custom"?x.customConcentration+"%":x.concentrationPreset+"%"}</span></div>
+      <button class="secondary" onclick="loadFromLibrary(${idx})">Carica</button>
+      <button class="ghost" onclick="duplicateLibrary(${idx})">Duplica</button>
+      <button class="danger" onclick="deleteLibrary(${idx})">Elimina</button>
+    </div>`).join(""):`<p class="small">Nessuna formula salvata.</p>`;
+}
+function loadFromLibrary(idx){const x=library()[idx];if(x)loadSnapshot(x)}
+function duplicateLibrary(idx){
+  const list=library(),x=JSON.parse(JSON.stringify(list[idx]));
+  x.id=String(Date.now());x.perfumeName=(x.perfumeName||"Formula")+" copia";x.savedAt=new Date().toISOString();
+  list.unshift(x);setLibrary(list);renderLibrary();
+}
+function deleteLibrary(idx){
+  if(!confirm("Eliminare questa formula?"))return;
+  const list=library();list.splice(idx,1);setLibrary(list);renderLibrary();
+}
+
+function saveJson(){
+  const data=snapshot();
+  downloadJson(data,(data.perfumeName||"formula_profumo").replace(/[^\w\-]+/g,"_")+".json");
+}
+function loadJson(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{try{loadSnapshot(JSON.parse(reader.result))}catch(err){alert("JSON non valido.")}};
+  reader.readAsText(file);
+}
+function exportLibrary(){downloadJson({app:"Atelier Profumi V2 Library",exportedAt:new Date().toISOString(),library:library()},"backup_libreria_profumi.json")}
+function importLibrary(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      const incoming=data.library||[];
+      if(!Array.isArray(incoming))throw new Error();
+      const merged=[...incoming,...library()];
+      setLibrary(merged);
+      renderLibrary();
+      alert("Backup importato.");
+    }catch(err){alert("Backup non valido.")}
+  };
+  reader.readAsText(file);
+}
+function downloadJson(data,name){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href);
+}
+
+function renderSheet(r,total,alcohol,conc){
+  const d=diagnosis(r),b=roleBuckets(r),tags=weightedTags(r);
+  $("sheetTitle").textContent=$("perfumeName").value||"Formula senza nome";
+  $("sheetMeta").textContent=`Data: ${$("date").value||"—"} · Concentrazione: ${conc}% · Concentrato: ${total.toFixed(3)} g · Alcol: ${Math.max(0,alcohol).toFixed(3)} g`;
+  $("sheetConcept").textContent=$("concept").value||"Nessun concept inserito.";
+  $("sheetFormula").innerHTML=`
+    <h3>Formula</h3>
+    <table><thead><tr><th>Ingrediente</th><th>Categoria</th><th>Grammi</th><th>%</th></tr></thead>
+    <tbody>${r.map(row=>`<tr><td>${row.ing.short}<br><span class="small">${row.name}</span></td><td>${row.ing.category}</td><td>${row.qty.toFixed(3)}</td><td>${row.pct.toFixed(2)}%</td></tr>`).join("")}</tbody></table>`;
+  $("sheetPyramid").innerHTML=`
+    <h3>Piramide</h3>
+    <p><strong>Testa:</strong> ${[...new Set(b.testa)].join(", ")||"—"}<br>
+    <strong>Cuore:</strong> ${[...new Set(b.cuore)].join(", ")||"—"}<br>
+    <strong>Fondo:</strong> ${[...new Set(b.fondo)].join(", ")||"—"}</p>`;
+  $("sheetBalance").innerHTML=`<h3>Equilibrio</h3>${Object.entries(TAG_LABELS).map(([k,l])=>`<span class="pill" style="background:#d7b35a">${l}: ${(tags[k]||0).toFixed(1)}</span>`).join("")}`;
+  $("sheetDiagnosis").innerHTML=`<h3>Diagnosi</h3>${[...d.warn.map(x=>`<div class="warning">${x}</div>`),...d.sugg.map(x=>`<div class="suggestion">${x}</div>`)].join("")||"<p>—</p>"}`;
+  $("sheetNotes").innerHTML=`<h3>Note</h3><p>${$("notes").value||"—"}</p>`;
+}
+
+function exportPdf(){
+  const filename=(($("perfumeName").value||"scheda_profumo").replace(/[^\w\-]+/g,"_"))+".pdf";
+  html2pdf().set({
+    margin:.35,filename,
+    image:{type:"jpeg",quality:.98},
+    html2canvas:{scale:2,backgroundColor:"#120d08"},
+    jsPDF:{unit:"in",format:"a4",orientation:"portrait"}
+  }).from($("pdfSheet")).save();
+}
+
+init();
+</script>
+</body>
+</html>
